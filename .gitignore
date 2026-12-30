@@ -12,6 +12,7 @@ log.xml
 /release/*
 yarn.lock
 feedbo.zip
+/feedbo/
 
 .opencode
 .claude
