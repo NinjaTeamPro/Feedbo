@@ -8,9 +8,11 @@ if ( ! class_exists( 'GoogleOnTab' ) ) {
 
 
 
-		protected static $instance = null;
+		const GOOGLE_CLIENT_ID = '732127190575-mtdvbmflr8vcs8ac3it7s5eqc3ujb968.apps.googleusercontent.com';
+		const GOOGLE_CERTS_URL = 'https://www.googleapis.com/oauth2/v1/certs';
+		const CERTS_TRANSIENT  = 'feedbo_google_certs';
 
-		public $google_client_id;
+		protected static $instance = null;
 
 		public static function getInstance() {
 			if ( null == self::$instance ) {
@@ -42,6 +44,7 @@ if ( ! class_exists( 'GoogleOnTab' ) ) {
 					'domain'     => home_url( '/' ),
 					'ajaxurl'    => admin_url( 'admin-ajax.php' ),
 					'nonce'      => wp_create_nonce( 'feebo-login-nonce' ),
+					'client_id'  => self::GOOGLE_CLIENT_ID,
 				)
 			);
 			if ( ! is_user_logged_in() ) {
@@ -142,9 +145,12 @@ if ( ! class_exists( 'GoogleOnTab' ) ) {
 
 		public function feebo_connect_google_on_tab() {
 			check_ajax_referer( 'feebo-login-nonce', 'nonce', true );
-			if ( isset( $_POST['payload'] ) ) {
-				$payload      = $_POST['payload'];
-				$redirect_uri = $_POST['redirect_uri'];
+			if ( isset( $_POST['credential'] ) && is_string( $_POST['credential'] ) ) {
+				$payload = $this->verify_google_token( wp_unslash( $_POST['credential'] ) );
+				if ( ! $payload ) {
+					wp_send_json_error( array( 'message' => 'Invalid Google credential.' ), 401 );
+				}
+				$redirect_uri = isset( $_POST['redirect_uri'] ) ? esc_url_raw( wp_unslash( $_POST['redirect_uri'] ) ) : home_url( '/' );
 				$this->register_or_login_user( $payload, $redirect_uri );
 				if ( isset( $_COOKIE['feedbo_previous_url'] ) ) {
 					$feedbo_previous_url = sanitize_text_field( $_COOKIE['feedbo_previous_url'] );
@@ -164,6 +170,75 @@ if ( ! class_exists( 'GoogleOnTab' ) ) {
 					wp_send_json_error( $e );
 				}
 			}
+			wp_send_json_error( array( 'message' => 'Missing Google credential.' ), 400 );
+		}
+
+		/**
+		 * Verify a Google ID token (RS256 JWT) and return its claims, or false if it cannot be trusted.
+		 */
+		private function verify_google_token( $token ) {
+			$parts = explode( '.', $token );
+			if ( 3 !== count( $parts ) ) {
+				return false;
+			}
+
+			$header    = json_decode( $this->base64url_decode( $parts[0] ), true );
+			$claims    = json_decode( $this->base64url_decode( $parts[1] ), true );
+			$signature = $this->base64url_decode( $parts[2] );
+
+			if ( ! is_array( $header ) || ! is_array( $claims ) || 'RS256' !== ( $header['alg'] ?? '' ) || ! is_string( $header['kid'] ?? null ) ) {
+				return false;
+			}
+
+			$certs = $this->get_google_certs();
+			if ( empty( $certs[ $header['kid'] ] ) ) {
+				return false;
+			}
+			if ( 1 !== openssl_verify( $parts[0] . '.' . $parts[1], $signature, $certs[ $header['kid'] ], OPENSSL_ALGO_SHA256 ) ) {
+				return false;
+			}
+
+			// The token must be issued by Google, for this site, and still be valid.
+			if ( self::GOOGLE_CLIENT_ID !== ( $claims['aud'] ?? '' )
+				|| ! in_array( $claims['iss'] ?? '', array( 'https://accounts.google.com', 'accounts.google.com' ), true )
+				|| (int) ( $claims['exp'] ?? 0 ) <= time()
+				|| true !== ( $claims['email_verified'] ?? false )
+				|| ! is_string( $claims['email'] ?? null )
+				|| ! is_email( $claims['email'] )
+			) {
+				return false;
+			}
+
+			return $claims;
+		}
+
+		private function base64url_decode( $value ) {
+			return (string) base64_decode( strtr( $value, '-_', '+/' ) );
+		}
+
+		/**
+		 * Google's public certificates keyed by key id, cached for as long as Google allows.
+		 */
+		private function get_google_certs() {
+			$certs = get_transient( self::CERTS_TRANSIENT );
+			if ( is_array( $certs ) ) {
+				return $certs;
+			}
+
+			$response = wp_remote_get( self::GOOGLE_CERTS_URL );
+			if ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
+				return array();
+			}
+			$certs = json_decode( wp_remote_retrieve_body( $response ), true );
+			if ( ! is_array( $certs ) || empty( $certs ) ) {
+				return array();
+			}
+
+			$cache_control = (string) wp_remote_retrieve_header( $response, 'cache-control' );
+			$ttl           = preg_match( '/max-age=(\d+)/', $cache_control, $matches ) ? (int) $matches[1] : 0;
+			set_transient( self::CERTS_TRANSIENT, $certs, max( $ttl, 5 * MINUTE_IN_SECONDS ) );
+
+			return $certs;
 		}
 
 	}

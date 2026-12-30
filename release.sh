@@ -9,9 +9,9 @@ mkdir -p "$DEST_PATH"
 
 echo "Installing PHP and JS dependencies..."
 cd apps/
-npm install
+npm install --no-save || exit 1
 echo "Running JS Build..."
-npm run build
+npm run build || exit 1
 cd ../
 
 echo "Syncing files..."
