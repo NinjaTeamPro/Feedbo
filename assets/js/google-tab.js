@@ -8,8 +8,7 @@
 
                 // Initializing the Google One Tap 2.0
                 google.accounts.id.initialize({
-                    // Replace it with your Google Client Id
-                    client_id: '732127190575-mtdvbmflr8vcs8ac3it7s5eqc3ujb968.apps.googleusercontent.com',
+                    client_id: feedboData.client_id,
                     // Function to be called with credentials after the one of the listed accounts have been selected by the user
                     callback: self.handleCredentialResponse,
                     // cookie domain that is used for the Google One Tap
@@ -40,31 +39,14 @@
             
         };
         
-        self.decodeJwtResponse = function (token) {
-            var base64Url = token.split(".")[1];
-            var base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-            var jsonPayload = decodeURIComponent(
-            atob(base64)
-                .split("")
-                .map(function (c) {
-                return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
-                })
-                .join("")
-            );
-
-            return JSON.parse(jsonPayload);
-
-        };
-
         self.handleCredentialResponse = function ( response ) {
-            const responsePayload = self.decodeJwtResponse(response.credential);
             $.ajax({
                 type: 'POST',
                 url: feedboData.ajaxurl,
                 data: {
                   nonce: feedboData.nonce,
                   action: 'feebo_connect_google_on_tab',
-                  payload: responsePayload,
+                  credential: response.credential,
                   redirect_uri: feedboData.domain
                 },
                 success: function (response) {
