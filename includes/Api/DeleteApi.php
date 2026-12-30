@@ -3,6 +3,7 @@ namespace Feedbo\Api;
 
 use Feedbo\Classes\Comment;
 use Feedbo\Classes\PageLoad;
+use Feedbo\Classes\Permission;
 defined( 'ABSPATH' ) || exit;
 class DeleteApi extends \WP_REST_Controller {
 
@@ -26,7 +27,7 @@ class DeleteApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'deletePost' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::post( 'post.post_id', Permission::MANAGE ),
 				),
 			)
 		);
@@ -37,7 +38,7 @@ class DeleteApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'updateComment' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => array( Permission::class, 'updateComment' ),
 				),
 			)
 		);
@@ -48,7 +49,7 @@ class DeleteApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'deleteComment' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => array( Permission::class, 'deleteComment' ),
 				),
 			)
 		);
@@ -59,7 +60,7 @@ class DeleteApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'updateUsersLike' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::comment( 'comment.comment_ID', Permission::PARTICIPATE ),
 				),
 			)
 		);
@@ -70,7 +71,7 @@ class DeleteApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'updatePostStatus' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::post( 'value.postId', Permission::MANAGE ),
 				),
 			)
 		);
@@ -92,7 +93,7 @@ class DeleteApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'lockComment' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::post( 'post.post_id', Permission::MANAGE ),
 				),
 			)
 		);
@@ -103,7 +104,7 @@ class DeleteApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'unLockComment' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::post( 'post.post_id', Permission::MANAGE ),
 				),
 			)
 		);
@@ -114,7 +115,7 @@ class DeleteApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'deleteTerm' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::board( 'id', Permission::MANAGE ),
 				),
 			)
 		);
@@ -125,7 +126,7 @@ class DeleteApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'updateTermmeta' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::board( 'id', Permission::MANAGE ),
 				),
 			)
 		);
@@ -136,7 +137,7 @@ class DeleteApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'updateRole' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => array( Permission::class, 'changeRole' ),
 				),
 			)
 		);
@@ -147,7 +148,7 @@ class DeleteApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'updateStatus' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => array( Permission::class, 'acceptInvite' ),
 				),
 			)
 		);
@@ -158,7 +159,7 @@ class DeleteApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'updateUserNotification' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => array( Permission::class, 'loggedIn' ),
 				),
 			)
 		);
@@ -169,7 +170,7 @@ class DeleteApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'updateUserAccount' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => array( Permission::class, 'updateAccount' ),
 				),
 			)
 		);
@@ -180,7 +181,7 @@ class DeleteApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'updateUserSubscribe' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => array( Permission::class, 'subscribe' ),
 				),
 			)
 		);
@@ -191,7 +192,7 @@ class DeleteApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'unsubscribedAllPost' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => array( Permission::class, 'loggedIn' ),
 				),
 			)
 		);
@@ -202,7 +203,7 @@ class DeleteApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'updateStatusColor' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::board( 'values.boardId', Permission::MANAGE ),
 				),
 			)
 		);
@@ -213,7 +214,7 @@ class DeleteApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'updateAppearance' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::board( 'id', Permission::MANAGE ),
 				),
 			)
 		);
@@ -224,7 +225,7 @@ class DeleteApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'updateSocialLoginRedirect' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::cap( 'manage_options' ),
 				),
 			)
 		);
@@ -384,28 +385,50 @@ class DeleteApi extends \WP_REST_Controller {
 		return new \WP_REST_Response( $results, 200 );
 	}
 	public function uploadfile() {
-		$fileTmpPath   = $_FILES['file']['tmp_name'];
-		$fileName      = $_FILES['file']['name'];
-		$fileType      = $_FILES['file']['type'];
-		$uploadDir     = wp_upload_dir();
-		$destPath      = $uploadDir['path'] . '/' . $_FILES['file']['name'];
-		$uploadFileURL = $uploadDir['url'] . '/' . $_FILES['file']['name'];
-		$validFileType = array( 'image/jpg', 'image/jpe', 'image/jpeg', 'image/jfif', 'image/png', 'image/bmp', 'image/dib', 'image/gif' );
-		if ( ! in_array( $fileType, $validFileType ) ) {
-			$responseObj = array(
-				'status'  => false,
-				'message' => 'You can only upload image file!',
+		if ( empty( $_FILES['file'] ) || ! is_string( $_FILES['file']['name'] ) || $_FILES['file']['size'] > 5 * MB_IN_BYTES ) {
+			return new \WP_REST_Response(
+				array(
+					'status'  => false,
+					'message' => 'Please choose an image smaller than 5MB!',
+				),
+				500
 			);
-			return new \WP_REST_Response( $responseObj, 500 );
 		}
-		move_uploaded_file( $fileTmpPath, $destPath );
+
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+
+		// Checks the real file content and extension, and gives the file a safe, unique name.
+		$upload = wp_handle_upload(
+			$_FILES['file'],
+			array(
+				'test_form' => false,
+				'mimes'     => array(
+					'jpg|jpeg|jpe' => 'image/jpeg',
+					'png'          => 'image/png',
+					'gif'          => 'image/gif',
+					'bmp'          => 'image/bmp',
+				),
+			)
+		);
+		if ( isset( $upload['error'] ) ) {
+			return new \WP_REST_Response(
+				array(
+					'status'  => false,
+					'message' => 'You can only upload image file!',
+				),
+				500
+			);
+		}
+		$fileName      = sanitize_file_name( $_FILES['file']['name'] );
+		$destPath      = $upload['file'];
+		$uploadFileURL = $upload['url'];
 
 		// Check the type of file. We'll use this as the 'post_mime_type'.
 		$filetype = wp_check_filetype( basename( $destPath ), null );
 
 		// Prepare an array of post data for the attachment.
 		$attachment = array(
-			'guid'           => $uploadDir['url'] . '/' . basename( $destPath ),
+			'guid'           => $uploadFileURL,
 			'post_mime_type' => $filetype['type'],
 			'post_title'     => preg_replace( '/\.[^.]+$/', '', basename( $destPath ) ),
 			'post_content'   => '',
@@ -425,7 +448,7 @@ class DeleteApi extends \WP_REST_Controller {
 			'name'     => $fileName,
 			'status'   => 'done',
 			'url'      => $uploadFileURL,
-			'thumbUrl' => $uploadDir['url'] . '/' . $attachData['sizes']['thumbnail']['file'],
+			'thumbUrl' => isset( $attachData['sizes']['thumbnail'] ) ? dirname( $uploadFileURL ) . '/' . $attachData['sizes']['thumbnail']['file'] : $uploadFileURL,
 		);
 		return new \WP_REST_Response( $data, 200 );
 	}

@@ -2,6 +2,7 @@
 namespace Feedbo\Api;
 
 use Feedbo\Classes\PageLoad;
+use Feedbo\Classes\Permission;
 use Feedbo\Classes\WidgetLoad;
 use Feedbo\Classes\Comment;
 defined( 'ABSPATH' ) || exit;
@@ -27,7 +28,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getNewPostByCategory' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::board( 'id', Permission::VIEW ),
 
 				),
 			)
@@ -39,7 +40,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getMostVotePostByCategory' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::board( 'id', Permission::VIEW ),
 				),
 			)
 		);
@@ -50,7 +51,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getTermById' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::term( 'id', Permission::MANAGE ),
 				),
 			)
 		);
@@ -61,7 +62,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getTerm' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => array( Permission::class, 'ownBoards' ),
 				),
 			)
 		);
@@ -72,7 +73,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getCommentsByPost' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::post( 'id', Permission::VIEW ),
 				),
 			)
 		);
@@ -83,7 +84,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getUsersLikeByPost' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::post( 'id', Permission::VIEW ),
 				),
 			)
 		);
@@ -94,7 +95,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getSearchPosts' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::board( 'id', Permission::VIEW ),
 				),
 			)
 		);
@@ -116,7 +117,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getPostById' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::post( 'id', Permission::VIEW ),
 				),
 			)
 		);
@@ -127,7 +128,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getStatusByCategory' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::board( 'id', Permission::VIEW ),
 				),
 			)
 		);
@@ -138,7 +139,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getActivityByCategory' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::board( 'id', Permission::MANAGE ),
 				),
 			)
 		);
@@ -149,7 +150,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getPostByActivity' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::post( 'id', Permission::MANAGE ),
 				),
 			)
 		);
@@ -160,7 +161,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getTermUsers' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::board( 'id', Permission::VIEW ),
 				),
 			)
 		);
@@ -171,7 +172,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getTermUsersAvatar' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::board( 'id', Permission::VIEW ),
 				),
 			)
 		);
@@ -193,7 +194,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getCommentImages' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::post( 'id', Permission::VIEW ),
 				),
 			)
 		);
@@ -204,7 +205,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getUserNotification' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => array( Permission::class, 'loggedIn' ),
 				),
 			)
 		);
@@ -215,7 +216,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getUserSubscribe' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::post( 'id', Permission::VIEW ),
 				),
 			)
 		);
@@ -226,7 +227,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getComments' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::post( 'id', Permission::VIEW ),
 				),
 			)
 		);
@@ -237,7 +238,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getListVote' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::cap( 'list_users' ),
 				),
 			)
 		);
@@ -248,7 +249,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getListVoteExport' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::post( 'post', Permission::MANAGE ),
 				),
 			)
 		);
@@ -259,7 +260,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getListSubscribedExport' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::post( 'post', Permission::MANAGE ),
 				),
 			)
 		);
@@ -270,7 +271,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getAllUsersAvatar' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::cap( 'list_users' ),
 				),
 			)
 		);
@@ -292,7 +293,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getWidgetBoardContent' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::board( 'id', Permission::VIEW ),
 				),
 			)
 		);
@@ -303,7 +304,7 @@ class GetApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'getPosts' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::board( 'id', Permission::VIEW ),
 				),
 			)
 		);
@@ -414,7 +415,7 @@ class GetApi extends \WP_REST_Controller {
                 LEFT JOIN {$users} ON {$posts}.post_author = {$users}.ID
                 WHERE {$posts}.ID = $post_id AND {$postmeta}.meta_key='user_voted_ids'";
 		$data               = $wpdb->get_results( $wpdb->prepare( $sql ), ARRAY_A );
-		return new \WP_REST_Response( $data, 200 );
+		return new \WP_REST_Response( $this->withoutPrivateFields( $data ), 200 );
 	}
 	public function getPostById() {
 		$post_id = (int) $_REQUEST['id'];
@@ -465,7 +466,7 @@ class GetApi extends \WP_REST_Controller {
 			$commentDate                         = human_time_diff( strtotime( $val['comment_date'] ), time() ) . ' ago';
 			$data[ $key ]['comment_date_format'] = $commentDate;
 		}
-		return new \WP_REST_Response( $data, 200 );
+		return new \WP_REST_Response( $this->withoutPrivateFields( $data ), 200 );
 	}
 	public function getSearchPosts() {
 		global $wpdb;
@@ -556,7 +557,7 @@ class GetApi extends \WP_REST_Controller {
                 ORDER BY {$comments}.comment_date
                 LIMIT 10";
 		$data        = $wpdb->get_results( $wpdb->prepare( $sql ), ARRAY_A );
-		return new \WP_REST_Response( $data, 200 );
+		return new \WP_REST_Response( $this->withoutPrivateFields( $data ), 200 );
 	}
 	public function getCommentImages() {
 		global $wpdb;
@@ -701,7 +702,7 @@ class GetApi extends \WP_REST_Controller {
                 FROM {$term_users}
                 WHERE {$term_users}.term_id = $termId ";
 		$data       = $wpdb->get_results( $wpdb->prepare( $sql ), ARRAY_A );
-		return new \WP_REST_Response( $data, 200 );
+		return new \WP_REST_Response( Permission::visibleTeam( $data, $termId ), 200 );
 	}
 	public function getTermUsersAvatar() {
 		global $wpdb;
@@ -897,6 +898,15 @@ class GetApi extends \WP_REST_Controller {
 			$page = PageLoad::getInstance();
 			$data = $page->run( $boardId );
 
+			// The app needs the board settings to show its "private board" page, but nothing else.
+			$termId              = $page->getTermByKey( $boardId );
+			$data['userInBoard'] = Permission::visibleTeam( $data['userInBoard'], $termId );
+			if ( ! Permission::can( Permission::VIEW, $termId ) ) {
+				$data['listPost']      = array();
+				$data['avatarAllUser'] = array();
+				$data['urlAllBoard']   = array();
+			}
+
 			$responseObj['data'] = $data;
 			return new \WP_REST_Response( $responseObj, 200 );
 
@@ -924,6 +934,8 @@ class GetApi extends \WP_REST_Controller {
 
 			$widget = WidgetLoad::getInstance();
 			$data   = $widget->run( $boardId );
+
+			$data['userInBoard'] = Permission::visibleTeam( $data['userInBoard'], $widget->getTermByKey( $boardId ) );
 
 			$responseObj['data'] = $data;
 			return new \WP_REST_Response( $responseObj, 200 );
@@ -958,6 +970,11 @@ class GetApi extends \WP_REST_Controller {
 			}
 			$page                = Comment::getInstance();
 			$data                = $page->run( $postId );
+			if ( ! Permission::canModeratePost( $postId ) ) {
+				foreach ( $data['listVoter'] as $key => $voter ) {
+					unset( $data['listVoter'][ $key ]['user_email'] );
+				}
+			}
 			$responseObj['data'] = $data;
 			return new \WP_REST_Response( $responseObj, 200 );
 
@@ -970,4 +987,15 @@ class GetApi extends \WP_REST_Controller {
 		}
 	}
 
+	private function withoutPrivateFields( $rows ) {
+		$private = array_flip(
+			array( 'user_pass', 'user_activation_key', 'user_email', 'user_login', 'comment_author_email', 'comment_author_IP', 'comment_agent', 'post_password' )
+		);
+		return array_map(
+			function ( $row ) use ( $private ) {
+				return array_diff_key( $row, $private );
+			},
+			$rows
+		);
+	}
 }

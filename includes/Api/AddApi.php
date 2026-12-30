@@ -3,6 +3,7 @@ namespace Feedbo\Api;
 
 use Feedbo\Classes\Comment;
 use Feedbo\Classes\PageLoad;
+use Feedbo\Classes\Permission;
 use Feedbo\Classes\Captcha;
 
 defined( 'ABSPATH' ) || exit;
@@ -29,7 +30,7 @@ class AddApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'addPost' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::board( 'id', Permission::PARTICIPATE ),
 				),
 			)
 		);
@@ -40,7 +41,7 @@ class AddApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'addVote' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::post( 'post.post_id', Permission::PARTICIPATE ),
 				),
 			)
 		);
@@ -51,7 +52,7 @@ class AddApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'addComment' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => array( Permission::class, 'addComment' ),
 				),
 			)
 		);
@@ -62,7 +63,7 @@ class AddApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'addCategory' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => array( Permission::class, 'loggedIn' ),
 				),
 			)
 		);
@@ -73,7 +74,7 @@ class AddApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'addUser' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::board( 'termId', Permission::MANAGE ),
 				),
 			)
 		);
@@ -84,7 +85,7 @@ class AddApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'createUser' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::cap( 'create_users' ),
 				),
 			)
 		);
@@ -95,7 +96,7 @@ class AddApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'addDownVote' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::post( 'post.post_id', Permission::PARTICIPATE ),
 				),
 			)
 		);
@@ -106,7 +107,7 @@ class AddApi extends \WP_REST_Controller {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'addNewUserVote' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => Permission::post( 'post.post_id', Permission::MODERATE ),
 				),
 			)
 		);
